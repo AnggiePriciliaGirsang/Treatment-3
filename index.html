@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengajuan Layanan</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            /* Mengubah background utama menjadi gradasi merah halus */
+            background: linear-gradient(135deg, #ffebee, #ffcdd2);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h2,
+        h3 {
+            color: #b71c1c;
+            /* Merah gelap untuk text judul */
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #e53935;
+            box-shadow: 0 0 5px rgba(229, 57, 53, 0.3);
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+
+        /* Tombol submit dengan gradasi merah cerah */
+        .btn-submit {
+            background: linear-gradient(135deg, #e53935, #b71c1c);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #d32f2f, #a71d1d);
+        }
+
+        .btn-edit {
+            background-color: #ffb300;
+            color: black;
+            margin-right: 5px;
+        }
+
+        .btn-delete {
+            background-color: #c62828;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ef9a9a;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        /* Header tabel menggunakan gradasi merah */
+        th {
+            background: linear-gradient(135deg, #d32f2f, #b71c1c);
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background-color: #ffeef0;
+            /* Efek belang merah sangat muda */
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Form Pengajuan Layanan</h2>
+
+        <form id="formLayanan">
+            <input type="hidden" id="editRowIndex" value="">
+
+            <div class="form-group">
+                <label for="nama">Nama Pemohon:</label>
+                <input type="text" id="nama" required placeholder="Masukkan nama lengkap">
+            </div>
+
+            <div class="form-group">
+                <label for="layanan">Jenis Layanan Kuliah:</label>
+                <select id="layanan" required>
+                    <option value="">-- Pilih Layanan Akademik --</option>
+                    <option value="Perbaikan Nilai / KPRS">Perbaikan Nilai / KPRS (Kartu Perubahan Rencana Studi)
+                    </option>
+                    <option value="Pengajuan Surat Bebas Pustaka">Pengajuan Surat Bebas Pustaka</option>
+                    <option value="Surat Keterangan Mahasiswa Aktif">Surat Keterangan Mahasiswa Aktif</option>
+                    <option value="Pengajuan Cuti Akademik">Pengajuan Cuti Akademik</option>
+                    <option value="Pendaftaran Sidang / Skripsi">Pendaftaran Sidang / Tugas Akhir</option>
+                    <option value="Legalisis Dokumen (Ijazah/Transkrip)">Legalisir Dokumen Akademik</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="keterangan">Keterangan:</label>
+                <input type="text" id="keterangan" required placeholder="Alasan atau detail pengajuan">
+            </div>
+
+            <button type="submit" id="btnSubmit" class="btn-submit">Ajukan Layanan</button>
+        </form>
+
+        <hr style="margin: 30px 0; border: 0; border-top: 1px solid #ef9a9a;">
+
+        <h3>Tabel Riwayat Pengajuan</h3>
+        <table id="tabelRiwayat">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Nama Pemohon</th>
+                    <th>Jenis Layanan</th>
+                    <th>Keterangan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="listData">
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const formLayanan = document.getElementById('formLayanan');
+        const namaInput = document.getElementById('nama');
+        const layananInput = document.getElementById('layanan');
+        const keteranganInput = document.getElementById('keterangan');
+        const listData = document.getElementById('listData');
+        const btnSubmit = document.getElementById('btnSubmit');
+        const editRowIndex = document.getElementById('editRowIndex');
+
+        formLayanan.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const nama = namaInput.value;
+            const layanan = layananInput.value;
+            const keterangan = keteranganInput.value;
+            const targetIndex = editRowIndex.value;
+
+            if (targetIndex === "") {
+                tambahBarisBaru(nama, layanan, keterangan);
+            } else {
+                updateBaris(targetIndex, nama, layanan, keterangan);
+            }
+
+            formLayanan.reset();
+            editRowIndex.value = "";
+            btnSubmit.textContent = "Ajukan Layanan";
+            // Kembalikan ke gradasi merah awal setelah edit selesai
+            btnSubmit.style.background = "linear-gradient(135deg, #e53935, #b71c1c)";
+            btnSubmit.style.color = "white";
+            updateNomorTabel();
+        });
+
+        function tambahBarisBaru(nama, layanan, keterangan) {
+            const row = document.createElement('tr');
+
+            row.innerHTML = `
+            <td class="nomor"></td>
+            <td>${nama}</td>
+            <td>${layanan}</td>
+            <td>${keterangan}</td>
+            <td>
+                <button class="btn-edit" onclick="siapkanEdit(this)">Edit</button>
+                <button class="btn-delete" onclick="hapusBaris(this)">Hapus</button>
+            </td>
+        `;
+
+            listData.appendChild(row);
+        }
+
+        function hapusBaris(button) {
+            if (confirm("Apakah Anda yakin ingin menghapus pengajuan ini?")) {
+                const row = button.parentElement.parentElement;
+                row.remove();
+                updateNomorTabel();
+
+                formLayanan.reset();
+                editRowIndex.value = "";
+                btnSubmit.textContent = "Ajukan Layanan";
+                btnSubmit.style.background = "linear-gradient(135deg, #e53935, #b71c1c)";
+                btnSubmit.style.color = "white";
+            }
+        }
+
+        function siapkanEdit(button) {
+            const row = button.parentElement.parentElement;
+
+            const nama = row.cells[1].innerText;
+            const layanan = row.cells[2].innerText;
+            const keterangan = row.cells[3].innerText;
+
+            namaInput.value = nama;
+            layananInput.value = layanan;
+            keteranganInput.value = keterangan;
+
+            editRowIndex.value = row.rowIndex;
+
+            btnSubmit.textContent = "Simpan Perubahan";
+            // Saat mode edit, tombol berubah jadi warna emas/oranye agar kontras penanda edit
+            btnSubmit.style.background = "#ffb300";
+            btnSubmit.style.color = "black";
+        }
+
+        function updateBaris(rowIndex, nama, layanan, keterangan) {
+            const tabel = document.getElementById('tabelRiwayat');
+            const row = tabel.rows[rowIndex];
+
+            row.cells[1].innerText = nama;
+            row.cells[2].innerText = layanan;
+            row.cells[3].innerText = keterangan;
+        }
+
+        function updateNomorTabel() {
+            const rows = listData.getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].querySelector('.nomor').innerText = i + 1;
+            }
+        }
+    </script>
+
+</body>
+
+</html>
